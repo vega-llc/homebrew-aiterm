@@ -1,17 +1,19 @@
-# DRVBSS/homebrew-aiterm
+# vega-llc/homebrew-aiterm
 
 Homebrew tap for [**AITerm**](https://ai-term.com/) — a native macOS terminal with AI built into the command loop (propose → approve → run, plus `/fix` and `/explain`).
 
 ## Install
 
+Requires an Apple Silicon Mac running macOS Ventura 13 or later.
+
 ```sh
-brew install --cask drvbss/aiterm/ai-term
+brew install --cask vega-llc/aiterm/ai-term
 ```
 
-Or tap first, then install:
+You can also add the tap first and then install the app.
 
 ```sh
-brew tap drvbss/aiterm
+brew tap vega-llc/aiterm
 brew install --cask ai-term
 ```
 
@@ -22,6 +24,7 @@ AITerm updates itself via its built-in Sparkle updater (EdDSA-signed appcast), s
 ## Uninstall
 
 ```sh
-brew uninstall --cask ai-term          # remove the app
-brew uninstall --zap --cask ai-term    # also remove app data/preferences
+brew uninstall --cask ai-term
 ```
+
+Uninstalling leaves your app data and preferences in place. To remove them as well, use `brew uninstall --zap --cask ai-term` instead. Uninstalling does not cancel a Pro subscription. [Manage billing in Link](https://app.link.com/).
