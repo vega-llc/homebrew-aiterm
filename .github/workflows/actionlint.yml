@@ -39,12 +39,15 @@ jobs:
 
       - run: brew test-bot --only-setup
 
-      # Homebrew may otherwise build these tools from source on Intel.
-      # Keep their versions aligned with homebrew/core for brew style.
+      # Homebrew recognizes actionlint.yml as the dedicated workflow lint
+      # check. Run it explicitly on every platform before the tap checks.
+      - name: Install workflow linters from Homebrew bottles
+        if: matrix.os != 'macos-15-intel'
+        run: brew install --formula shellcheck actionlint
+
+      # Intel lacks current bottles. Verify upstream releases in runner temp.
       - name: Prepare verified Intel style tools
         if: matrix.os == 'macos-15-intel'
-        env:
-          RUNNER_FLAVOR: ${{ runner.environment }}
         shell: bash
         run: |
           set -euo pipefail
@@ -60,25 +63,18 @@ jobs:
           tar -xzf actionlint.tgz actionlint
           ./shellcheck --version
           ./actionlint -version
-          # Test-bot prepends the Homebrew prefix to PATH. On the disposable
-          # Intel runner, move only a conflicting linter into runner temp.
-          prefix="$(brew --prefix)"
-          [[ "$RUNNER_FLAVOR" == github-hosted && "$RUNNER_ARCH" == X64 ]] || exit 1
-          [[ "$prefix" == /usr/local && "$tools" == "$RUNNER_TEMP"/aiterm-tools.* ]] || exit 1
-          export PATH="$prefix/bin:$prefix/sbin:$tools:$PATH"
-          for name in actionlint shellcheck; do
-            for dir in bin sbin; do
-              candidate="$prefix/$dir/$name"
-              if [[ -e "$candidate" || -L "$candidate" ]]; then
-                echo "An existing $candidate precedes the verified binary"
-                mv "$candidate" "$tools/$dir.$name.image"
-              fi
-            done
-            hash -r
-            [[ "$(command -v "$name")" == "$tools/$name" ]] || exit 1
-            "$name" --version
-          done
           echo "$tools" >> "$GITHUB_PATH"
+
+      - name: Lint every workflow with actionlint and ShellCheck
+        shell: bash
+        run: |
+          set -euo pipefail
+          shellcheck --version
+          actionlint -version
+          shopt -s nullglob
+          files=(.github/workflows/*.yml .github/workflows/*.yaml)
+          test "${#files[@]}" -gt 0
+          actionlint -shellcheck "$(command -v shellcheck)" "${files[@]}"
 
       - run: brew test-bot --only-tap-syntax --verbose
         timeout-minutes: 25
