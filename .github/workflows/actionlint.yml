@@ -71,6 +71,11 @@ jobs:
           set -euo pipefail
           shellcheck --version
           actionlint -version
+          # The Linux container checks out the tap outside GITHUB_WORKSPACE.
+          tap="$(brew --repository vega-llc/aiterm)"
+          cd "$tap"
+          test -f .github/workflows/actionlint.yml
+          test -f .github/workflows/publish.yml
           shopt -s nullglob
           files=(.github/workflows/*.yml .github/workflows/*.yaml)
           test "${#files[@]}" -gt 0
