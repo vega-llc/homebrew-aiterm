@@ -39,7 +39,29 @@ jobs:
 
       - run: brew test-bot --only-setup
 
+      # Homebrew may otherwise build these tools from source on Intel.
+      # Keep their versions aligned with homebrew/core for brew style.
+      - name: Prepare verified Intel style tools
+        if: matrix.os == 'macos-15-intel'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$(mktemp -d "$RUNNER_TEMP/aiterm-tools.XXXXXXXX")"
+          cd "$tools"
+          curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 \
+            https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.x86_64.tar.gz -o shellcheck.tgz
+          curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_darwin_amd64.tar.gz -o actionlint.tgz
+          echo '5d7d970bb3b1f4bbc085bb832931732628969873df9e13678cd0204ab540fc65  shellcheck.tgz' | shasum -a 256 -c -
+          echo '5b44c3bc2255115c9b69e30efc0fecdf498fdb63c5d58e17084fd5f16324c644  actionlint.tgz' | shasum -a 256 -c -
+          tar -xzf shellcheck.tgz --strip-components 1 shellcheck-v0.12.0/shellcheck
+          tar -xzf actionlint.tgz actionlint
+          ./shellcheck --version
+          ./actionlint -version
+          echo "$tools" >> "$GITHUB_PATH"
+
       - run: brew test-bot --only-tap-syntax
+        timeout-minutes: 25
       - run: brew test-bot --only-formulae
         if: github.event_name == 'pull_request'
 
