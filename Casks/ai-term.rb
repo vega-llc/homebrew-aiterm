@@ -1,6 +1,6 @@
 cask "ai-term" do
-  version "0.26.6"
-  sha256 "399fbdc46b40217da4e2da38f04bd10518ad40178132ecc5ff1c0ecdb67259bd"
+  version "0.26.7"
+  sha256 "ce27d6aaeb8d9913877da429dcbdbdb6af6ccbdad3aea9bdecaeeae3068740eb"
 
   url "https://aiterm-dl.vega-llc.workers.dev/AITerm-#{version}.dmg"
   name "AITerm"
